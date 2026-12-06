@@ -304,8 +304,8 @@
     {
       "name": "lare",
       "path": "lare/SKILL.md",
-      "version": "1.0.0",
-      "description": "Lare studio operations platform (system of record): schedule, class seats,\nbookings, waitlist, attendance/check-in, members, credit ledger, front-desk\nsales/Pix payment links, and financial/occupancy reports.\nUse for any studio running on Lare to query real-time classes, member credits,\nbookings, orders, or execute bookings/cancellations/check-ins/sales."
+      "version": "1.1.0",
+      "description": "Lare studio operations platform (system of record): schedule & recurring\ntemplates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,\nmembers & credit expiry extensions, monthly subscriptions & 3-step prorated\nplan changes, front-desk/Mercado Pago payment links, Focus NFS-e invoices,\nwhite-label studio CMS/website, and member self-service portal URLs.\nPrefer the native `angulare_api` tool first when active_source is `lare`;\nuse these Python exports for direct Lare API calls or endpoints not wrapped\nin `angulare_api`."
     },
     {
       "name": "layerzero-value-transfer",

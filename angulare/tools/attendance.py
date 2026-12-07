@@ -81,8 +81,8 @@ def _normalize(row):
 
 
 def _fetch(status=None, user_id=None, event_token=None, take=200,
-           max_pages=10, all_pages=False):
-    collected, page_no, pages = [], 1, 0
+           max_pages=10, all_pages=False, page_number=1):
+    collected, page_no, pages = [], max(1, int(page_number or 1)), 0
     while True:
         result = call("GET", REPORT, params={
             "status": status,
@@ -102,7 +102,7 @@ def _fetch(status=None, user_id=None, event_token=None, take=200,
 
 
 def attendance(status=None, user_id=None, event_token=None, take=200, skip=0,
-               all_pages=False, max_pages=10):
+               all_pages=False, max_pages=10, page=1):
     """Attendance / booking rows.
 
     `status` — one of: checked-in, booked, waiting-list, canceled, no-show,
@@ -113,7 +113,8 @@ def attendance(status=None, user_id=None, event_token=None, take=200, skip=0,
         return err(None, f"unknown status {status!r}",
                    hint="use one of: " + ", ".join(ATTENDANCE_STATUS))
     fetched = _fetch(status=status, user_id=user_id, event_token=event_token,
-                     take=take, max_pages=max_pages, all_pages=all_pages)
+                     take=take, max_pages=max_pages, all_pages=all_pages,
+                     page_number=page)
     if not fetched["ok"]:
         return fetched
     rows = fetched["data"]["rows"]
@@ -191,13 +192,13 @@ def member_attendance(user_id, take=200, max_pages=5):
     return ok({"count": fetched["data"]["count"], "returned": len(rows), "rows": rows})
 
 
-def aggregator_checkins(date=None, take=200, all_pages=False, max_pages=5):
+def aggregator_checkins(date=None, take=200, all_pages=False, max_pages=5, page=1):
     """TotalPass / Wellhub check-ins for a day.
 
     `date` is the ONLY filter this endpoint honours. `checkin_type`, `status`
     and `unit` are ignored — filter those client-side.
     """
-    collected, page_no, pages = [], 1, 0
+    collected, page_no, pages = [], max(1, int(page or 1)), 0
     while True:
         result = call("GET", "/api/v1/events/external-checkins/", params={
             "date": date_str(date), "page_size": take, "page": page_no})

@@ -44,7 +44,8 @@ def _method(row):
     return row.get("payment_method")
 
 
-def orders(user_id=None, status=None, take=100, max_pages=5, all_pages=False):
+def orders(user_id=None, status=None, take=100, max_pages=5, all_pages=False,
+           page_number=1, date_from=None, date_to=None, date_field=None):
     """Sales orders — this is where payment status lives.
 
     `status`: paid | waiting_payment | not_authorized | canceled.
@@ -53,10 +54,12 @@ def orders(user_id=None, status=None, take=100, max_pages=5, all_pages=False):
     if isinstance(status, str) and status not in ORDER_STATUS:
         return err(None, f"unknown order status {status!r}",
                    hint="use one of: " + ", ".join(ORDER_STATUS))
-    collected, page_no, pages = [], 1, 0
+    collected, page_no, pages = [], max(1, int(page_number or 1)), 0
     while True:
         result = call("GET", "/api/v1/sales/orders/", params={
             "user_id": user_id, "status": status,
+            "date_from": date_from, "date_to": date_to,
+            "date_field": date_field,
             "page_size": take, "page": page_no})
         if not result["ok"]:
             return result
@@ -113,13 +116,13 @@ def payment_status(user_id, take=50):
     })
 
 
-def checkouts(user_id=None, take=100, max_pages=5, all_pages=False):
+def checkouts(user_id=None, take=100, max_pages=5, all_pages=False, page_number=1):
     """Carts / checkout records. `shared_to_customer=True` means a link went out.
 
     Note the status stays `Submitted` even after payment — check `orders()` for
     whether it was actually paid.
     """
-    collected, page_no, pages = [], 1, 0
+    collected, page_no, pages = [], max(1, int(page_number or 1)), 0
     while True:
         result = call("GET", "/api/v1/checkouts/checkouts/", params={
             "user_id": user_id, "page_size": take, "page": page_no})

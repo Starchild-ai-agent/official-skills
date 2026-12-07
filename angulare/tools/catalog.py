@@ -29,7 +29,7 @@ def _list(path, take=200, params=None, timeout=60):
     return ok({"count": p["count"], "results": p["results"]})
 
 
-def products(active_only=True, can_sell=None, take=200, max_pages=5):
+def products(active_only=True, can_sell=None, take=200, max_pages=5, page_number=1):
     """Sellable plans/packages.
 
     ⚠️ Filter with the **server** `active=true`, never the `active` field.
@@ -46,7 +46,7 @@ def products(active_only=True, can_sell=None, take=200, max_pages=5):
     `price_sales_base` (promotions). `event_credit_quantity` is how many class
     credits the product grants.
     """
-    collected, page_no, pages = [], 1, 0
+    collected, page_no, pages = [], max(1, int(page_number or 1)), 0
     while True:
         result = call("GET", "/api/v1/products/products/", params={
             "active": "true" if active_only else None,

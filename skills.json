@@ -74,6 +74,12 @@
       "description": "Alpaca brokerage — US stocks & ETFs. Account, positions, orders, quotes, history, and order placement (paper + live).\n\nUse when the user wants to check or trade a US-stock account on Alpaca (e.g. \"Alpaca buying power\", \"buy 1 AAPL on Alpaca paper\", \"my Alpaca positions\"). Cloud API, runs directly in the container."
     },
     {
+      "name": "angulare",
+      "path": "angulare/SKILL.md",
+      "version": "1.1.0",
+      "description": "Angulare (Angular e-Commerce) gym and studio management: class schedule, member\nattendance and check-ins, first-experience detection, the per-class mat/seat map,\nsales orders and payment status, credit-card payment links, and booking writes —\nbook, cancel, waitlist, check in/out, no-show and change a member's spot.\n\nUse when working with an Angulare-run studio or gym — finding which member is on which mat\nin a class, booking or cancelling a class for a member, finding who actually attended,\ndetecting a member's first class so a follow-up can go out, checking whether a customer\nhas paid, looking up a member, or listing plans and aggregator (TotalPass/Wellhub) check-ins."
+    },
+    {
       "name": "backtest",
       "path": "backtest/SKILL.md",
       "version": "1.0.1",

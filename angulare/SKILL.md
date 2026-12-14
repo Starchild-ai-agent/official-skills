@@ -165,6 +165,25 @@ Every function returns `{"ok": True, "data": ...}` or
 `date` accepts `"2026-10-09"`, `"09/10/2026"`, `"today"/"hoje"`,
 `"tomorrow"/"amanhã"`, `"yesterday"`, or a day offset like `"+1"`.
 
+### Storefront data (Lare console)
+
+The public website reads Lare directly. These `angulare_api` actions expose the
+same data to the agent so you can build pages and curate social proof. They are
+**Lare-only** (Angulare has no website CMS).
+
+| action | params | returns |
+|---|---|---|
+| `schedule` | `date_from`, `date_to` (YYYY-MM-DD), `activity_id`, `room`, `limit` | sessions with activity / room / instructor, booked, capacity |
+| `staff` | — | instructors, rooms and activities with details |
+| `reviews` | — | storefront reviews (author, rating, comment, published) |
+| `create_review` | `author_name`, `rating` 1-5, `comment`, `confirm=true` | creates a review; published ones feed the testimonials block |
+
+Notes:
+- `schedule` is the full console range read; `agenda` is the 7-day operational mirror.
+- `create_review` is a write: it needs `confirm=true` and real guest words — never invent a review.
+- Reviews live in `website_reviews`; the site's testimonials block prefers them over static props.
+  Unpublish (PATCH `published=false`) instead of deleting when in doubt.
+
 ## Workflows
 
 ### Who attended a class? (read-only)

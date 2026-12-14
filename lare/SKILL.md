@@ -94,3 +94,20 @@ Every function returns `{"ok": True, "data": ...}` or `{"ok": False, "status": .
 - `lare_cms_pages()` / `lare_cms_create_page(slug, title, body="", seo_description="", body_format="markdown")` / `lare_cms_update_page(page_id, **fields)` / `lare_cms_publish_page(page_id)`
 - `lare_cms_set_theme(default_template="default", custom_css="", tokens={"primary": "#...", "logo_url": "...", "whatsapp": "+55..."})`
 - `lare_public_studio()` / `lare_public_website()`
+
+### Storefront data (native `angulare_api` actions)
+
+The public website reads Lare directly. When `active_source == "lare"`, these
+native tool actions expose the same data so you can build pages and curate
+social proof without shelling out to the skill:
+
+- `action=schedule` — `date_from`, `date_to` (`YYYY-MM-DD`), `activity_id`, `room`, `limit`;
+  returns sessions with activity / room / instructor, `booked` and `capacity`.
+- `action=staff` — instructors, rooms and activities with details.
+- `action=reviews` — storefront reviews (`author_name`, `rating`, `comment`, `published`).
+- `action=create_review` — `author_name`, `rating` (1-5), `comment`, `confirm=true`;
+  published reviews feed the testimonials block.
+
+Notes: `agenda` is the 7-day operational mirror, `schedule` is the full range
+read. `create_review` is a write: only use real guest words, and unpublish
+(`published=false`) instead of deleting when in doubt.

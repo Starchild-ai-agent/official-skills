@@ -32,6 +32,14 @@ __all__ = [
     "lare_subscription_plan_change_options",
     "lare_subscription_plan_change_preview",
     "lare_subscription_plan_change",
+    "lare_subscription_freeze",
+    "lare_subscription_unfreeze",
+    "lare_subscription_extend_freeze",
+    "lare_subscription_reactivate",
+    "lare_subscription_cancel_preview",
+    "lare_subscription_policy",
+    "lare_update_subscription_policy",
+    "lare_subscription_charge_pending",
     "lare_templates",
     "lare_create_template",
     "lare_generate_template",
@@ -43,6 +51,74 @@ __all__ = [
     "lare_public_studio",
     "lare_public_website",
     "lare_reports_sales",
+    "lare_member_addresses",
+    "lare_add_member_address",
+    "lare_member_dependents",
+    "lare_add_member_dependent",
+    "lare_member_medical_exams",
+    "lare_add_member_medical_exam",
+    "lare_member_consents",
+    "lare_accept_member_consent",
+    "lare_member_cards",
+    "lare_add_member_card",
+    "lare_services",
+    "lare_create_service",
+    "lare_update_service",
+    "lare_service_slots",
+    "lare_appointments",
+    "lare_appointment_day_board",
+    "lare_book_appointment",
+    "lare_confirm_appointment",
+    "lare_check_in_appointment",
+    "lare_cancel_appointment",
+    "lare_reschedule_appointment",
+    "lare_gift_cards",
+    "lare_create_gift_card",
+    "lare_redeem_gift_card",
+    "lare_cancel_gift_card",
+    "lare_update_booking_consumption",
+    "lare_skip_booking_consumption",
+    "lare_customize_booking",
+    "lare_booking_survey",
+    "lare_undo_late_cancel",
+    "lare_change_session_room",
+    "lare_change_session_level",
+    "lare_undo_cancel_session",
+    "lare_session_auto_books",
+    "lare_create_session_auto_books",
+    "lare_room_map_items",
+    "lare_set_room_map_items",
+    "lare_room_map_legends",
+    "lare_set_room_map_legends",
+    "lare_loyalty_programs",
+    "lare_create_loyalty_program",
+    "lare_loyalty_point_types",
+    "lare_create_loyalty_point_type",
+    "lare_member_loyalty_points",
+    "lare_adjust_loyalty_points",
+    "lare_redeem_loyalty_points",
+    "lare_loyalty_acceptances",
+    "lare_accept_loyalty",
+    "lare_send_sms",
+    "lare_sms_messages",
+    "lare_message_contacts",
+    "lare_message_senders",
+    "lare_whatsapp_templates",
+    "lare_create_whatsapp_template",
+    "lare_update_whatsapp_template",
+    "lare_delete_whatsapp_template",
+    "lare_email_domains",
+    "lare_add_email_domain",
+    "lare_email_dns",
+    "lare_apply_email_dns",
+    "lare_verify_email_domain",
+    "lare_reset_email_dkim",
+    "lare_email_mailboxes",
+    "lare_create_email_mailbox",
+    "lare_update_email_mailbox",
+    "lare_delete_email_mailbox",
+    "lare_reset_mailbox_password",
+    "lare_email_status",
 ]
 
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -289,3 +365,421 @@ def lare_public_website():
 
 def lare_reports_sales(date_from: str | None = None, date_to: str | None = None):
     return call("GET", "/api/v1/console/reports/sales", query={"date_from": date_from, "date_to": date_to})
+
+
+# ── Subscriptions: freeze, reactivate, cancellation policy ──────────────────
+
+def lare_subscription_freeze(subscription_id: int, *, return_at: str, freeze_at: str | None = None,
+                             freeze_type: str = "vacation", reason: str = ""):
+    body: dict[str, Any] = {"return_at": return_at, "freeze_type": freeze_type, "reason": reason}
+    if freeze_at:
+        body["freeze_at"] = freeze_at
+    return call("POST", f"/api/v1/console/subscriptions/{int(subscription_id)}/freeze", body=body)
+
+
+def lare_subscription_unfreeze(subscription_id: int, *, return_at: str | None = None):
+    return call("POST", f"/api/v1/console/subscriptions/{int(subscription_id)}/unfreeze",
+                body={"return_at": return_at})
+
+
+def lare_subscription_extend_freeze(subscription_id: int, *, return_at: str, reason: str = ""):
+    return call("PATCH", f"/api/v1/console/subscriptions/{int(subscription_id)}/extend-freeze",
+                body={"return_at": return_at, "reason": reason})
+
+
+def lare_subscription_reactivate(subscription_id: int):
+    return call("POST", f"/api/v1/console/subscriptions/{int(subscription_id)}/reactivate", body={})
+
+
+def lare_subscription_cancel_preview(subscription_id: int, *, when: str = "now",
+                                     reason: str = "", ignore_penalty: bool = False):
+    return call("POST", f"/api/v1/console/subscriptions/{int(subscription_id)}/cancel-preview",
+                body={"when": when, "reason": reason, "ignore_penalty": bool(ignore_penalty)})
+
+
+def lare_subscription_policy():
+    return call("GET", "/api/v1/console/subscription-policy")
+
+
+def lare_update_subscription_policy(*, cancel_min_months: int | None = None,
+                                    cancel_penalty_percent: int | None = None,
+                                    cancel_penalty_cents: int | None = None):
+    body: dict[str, Any] = {}
+    if cancel_min_months is not None:
+        body["cancel_min_months"] = int(cancel_min_months)
+    if cancel_penalty_percent is not None:
+        body["cancel_penalty_percent"] = int(cancel_penalty_percent)
+    if cancel_penalty_cents is not None:
+        body["cancel_penalty_cents"] = int(cancel_penalty_cents)
+    return call("PATCH", "/api/v1/console/subscription-policy", body=body)
+
+
+def lare_subscription_charge_pending(*, limit: int = 50):
+    return call("POST", "/api/v1/console/subscriptions/charge-pending", body={"limit": int(limit)})
+
+
+# ── Member profile extras ───────────────────────────────────────────────────
+
+def lare_member_addresses(member_id: int):
+    return call("GET", f"/api/v1/members/{int(member_id)}/addresses")
+
+
+def lare_add_member_address(member_id: int, *, label: str = "home", street: str = "", number: str = "",
+                            complement: str = "", district: str = "", city: str = "", state: str = "",
+                            zip_code: str = "", country: str = "BR", primary: bool = False):
+    return call("POST", f"/api/v1/members/{int(member_id)}/addresses", body={
+        "label": label, "street": street, "number": number, "complement": complement,
+        "district": district, "city": city, "state": state, "zip_code": zip_code,
+        "country": country, "primary": bool(primary)})
+
+
+def lare_member_dependents(member_id: int):
+    return call("GET", f"/api/v1/members/{int(member_id)}/dependents")
+
+
+def lare_add_member_dependent(member_id: int, *, first_name: str, last_name: str = "",
+                              birth_date: str | None = None, relationship: str = "child",
+                              email: str = "", mobile_phone: str = "", notes: str = ""):
+    return call("POST", f"/api/v1/members/{int(member_id)}/dependents", body={
+        "first_name": first_name, "last_name": last_name, "birth_date": birth_date,
+        "relationship": relationship, "email": email, "mobile_phone": mobile_phone, "notes": notes})
+
+
+def lare_member_medical_exams(member_id: int):
+    return call("GET", f"/api/v1/members/{int(member_id)}/medical-exams")
+
+
+def lare_add_member_medical_exam(member_id: int, *, title: str, exam_date: str | None = None,
+                                 expires_at: str | None = None, result: str = "", notes: str = "",
+                                 file_url: str = ""):
+    return call("POST", f"/api/v1/members/{int(member_id)}/medical-exams", body={
+        "title": title, "exam_date": exam_date, "expires_at": expires_at, "result": result,
+        "notes": notes, "file_url": file_url})
+
+
+def lare_member_consents(member_id: int):
+    return call("GET", f"/api/v1/members/{int(member_id)}/consents")
+
+
+def lare_accept_member_consent(member_id: int, *, kind: str, version: str = "1"):
+    return call("POST", f"/api/v1/members/{int(member_id)}/consents",
+                body={"kind": kind, "version": version})
+
+
+def lare_member_cards(member_id: int):
+    return call("GET", f"/api/v1/members/{int(member_id)}/cards")
+
+
+def lare_add_member_card(member_id: int, *, last4: str, gateway_token: str, brand: str = "",
+                         holder_name: str = "", expiry_month: int = 0, expiry_year: int = 0,
+                         gateway: str = "", is_default: bool = False):
+    """Register a tokenized card (never send PAN/CVV to Lare)."""
+    return call("POST", f"/api/v1/members/{int(member_id)}/cards", body={
+        "last4": last4, "gateway_token": gateway_token, "brand": brand,
+        "holder_name": holder_name, "expiry_month": int(expiry_month),
+        "expiry_year": int(expiry_year), "gateway": gateway, "is_default": bool(is_default)})
+
+
+# ── Appointments & Services ─────────────────────────────────────────────────
+
+def lare_services(active: bool | None = None):
+    return call("GET", "/api/v1/console/services", query={"active": active, "page_size": 100})
+
+
+def lare_create_service(*, name: str, duration_minutes: int = 60, price_cents: int = 0,
+                        credit_cost: int = 0, capacity: int = 1, description: str = "",
+                        room_id: int | None = None, instructor_id: int | None = None,
+                        unit_id: int | None = None):
+    return call("POST", "/api/v1/console/services", body={
+        "name": name, "description": description, "duration_minutes": int(duration_minutes),
+        "price_cents": int(price_cents), "credit_cost": int(credit_cost),
+        "capacity": int(capacity), "room_id": room_id, "instructor_id": instructor_id,
+        "unit_id": unit_id})
+
+
+def lare_update_service(service_id: int, **fields: Any):
+    return call("PATCH", f"/api/v1/console/services/{int(service_id)}", body=fields)
+
+
+def lare_service_slots(service_id: int, date_value: str):
+    return call("GET", f"/api/v1/console/services/{int(service_id)}/slots",
+                query={"date": date_value})
+
+
+def lare_appointments(*, date_from: str | None = None, date_to: str | None = None,
+                      service_id: int | None = None, status: str | None = None,
+                      user_id: int | None = None, page: int = 1):
+    return call("GET", "/api/v1/console/appointments", query={
+        "date_from": date_from, "date_to": date_to, "service_id": service_id,
+        "status": status, "user_id": user_id, "page": page, "page_size": 100})
+
+
+def lare_appointment_day_board(date_value: str):
+    return call("GET", "/api/v1/console/appointments/day-board", query={"date": date_value})
+
+
+def lare_book_appointment(service_id: int, starts_at: str, *, user_id: int | None = None,
+                          guest_name: str = "", guest_email: str = "", guest_phone: str = "",
+                          notes: str = "", instructor_id: int | None = None):
+    return call("POST", "/api/v1/console/appointments", body={
+        "service_id": int(service_id), "starts_at": starts_at, "user_id": user_id,
+        "guest_name": guest_name, "guest_email": guest_email, "guest_phone": guest_phone,
+        "notes": notes, "instructor_id": instructor_id})
+
+
+def lare_confirm_appointment(token: str):
+    return call("POST", f"/api/v1/console/appointments/{token}/confirm", body={})
+
+
+def lare_check_in_appointment(token: str):
+    return call("POST", f"/api/v1/console/appointments/{token}/check-in", body={})
+
+
+def lare_cancel_appointment(token: str, reason: str = ""):
+    return call("POST", f"/api/v1/console/appointments/{token}/cancel", body={"reason": reason})
+
+
+def lare_reschedule_appointment(token: str, starts_at: str, instructor_id: int | None = None):
+    return call("POST", f"/api/v1/console/appointments/{token}/reschedule",
+                body={"starts_at": starts_at, "instructor_id": instructor_id})
+
+
+# ── Gift cards ──────────────────────────────────────────────────────────────
+
+def lare_gift_cards(status: str | None = None, user_id: int | None = None, page: int = 1):
+    return call("GET", "/api/v1/console/gift-cards", query={
+        "status": status, "user_id": user_id, "page": page, "page_size": 100})
+
+
+def lare_create_gift_card(amount_cents: int, *, recipient_user_id: int | None = None,
+                          recipient_name: str = "", recipient_email: str = "", message: str = "",
+                          code: str | None = None, expires_at: str | None = None):
+    body: dict[str, Any] = {"amount_cents": int(amount_cents), "recipient_user_id": recipient_user_id,
+                            "recipient_name": recipient_name, "recipient_email": recipient_email,
+                            "message": message, "code": code, "expires_at": expires_at}
+    return call("POST", "/api/v1/console/gift-cards", body=body)
+
+
+def lare_redeem_gift_card(card_id: int, *, amount_cents: int | None = None,
+                          user_id: int | None = None, order_id: int | None = None):
+    return call("POST", f"/api/v1/console/gift-cards/{int(card_id)}/redeem", body={
+        "amount_cents": amount_cents, "user_id": user_id, "order_id": order_id})
+
+
+def lare_cancel_gift_card(card_id: int):
+    return call("POST", f"/api/v1/console/gift-cards/{int(card_id)}/cancel", body={})
+
+
+# ── Booking extras ──────────────────────────────────────────────────────────
+
+def lare_update_booking_consumption(booking_token: str, credits: int, note: str = ""):
+    return call("POST", f"/api/v1/bookings/{booking_token}/consumptions",
+                body={"credits": int(credits), "note": note})
+
+
+def lare_skip_booking_consumption(booking_token: str, note: str = ""):
+    return call("POST", f"/api/v1/bookings/{booking_token}/consumption/skip", body={"note": note})
+
+
+def lare_customize_booking(booking_token: str, custom_fields: dict[str, Any]):
+    return call("PATCH", f"/api/v1/bookings/{booking_token}/customize",
+                body={"custom_fields": custom_fields})
+
+
+def lare_booking_survey(booking_token: str, *, rating: int | None = None, comment: str = "",
+                        **answers: Any):
+    body: dict[str, Any] = {"comment": comment, **answers}
+    if rating is not None:
+        body["rating"] = int(rating)
+    return call("POST", f"/api/v1/bookings/{booking_token}/survey", body=body)
+
+
+def lare_undo_late_cancel(booking_token: str):
+    return call("POST", f"/api/v1/bookings/{booking_token}/undo-late-cancel", body={})
+
+
+# ── Schedule extras ─────────────────────────────────────────────────────────
+
+def lare_change_session_room(session_id: int, room_id: int):
+    return call("POST", f"/api/v1/console/sessions/{int(session_id)}/change-room",
+                body={"room_id": int(room_id)})
+
+
+def lare_change_session_level(session_id: int, level: str):
+    return call("POST", f"/api/v1/console/sessions/{int(session_id)}/change-level",
+                body={"level": level})
+
+
+def lare_undo_cancel_session(session_id: int):
+    return call("POST", f"/api/v1/console/sessions/{int(session_id)}/undo-cancel", body={})
+
+
+def lare_session_auto_books(session_id: int):
+    return call("GET", f"/api/v1/console/sessions/{int(session_id)}/auto-books")
+
+
+def lare_create_session_auto_books(session_id: int, user_ids: list[int]):
+    return call("POST", f"/api/v1/console/sessions/{int(session_id)}/auto-books",
+                body={"user_ids": [int(u) for u in user_ids]})
+
+
+def lare_room_map_items(room_id: int):
+    return call("GET", f"/api/v1/console/rooms/{int(room_id)}/map-items")
+
+
+def lare_set_room_map_items(room_id: int, items: list[dict[str, Any]]):
+    return call("PUT", f"/api/v1/console/rooms/{int(room_id)}/map-items", body={"items": items})
+
+
+def lare_room_map_legends(room_id: int):
+    return call("GET", f"/api/v1/console/rooms/{int(room_id)}/map-legends")
+
+
+def lare_set_room_map_legends(room_id: int, legends: list[dict[str, Any]]):
+    return call("PUT", f"/api/v1/console/rooms/{int(room_id)}/map-legends", body={"legends": legends})
+
+
+# ── Loyalty ─────────────────────────────────────────────────────────────────
+
+def lare_loyalty_programs(active: bool | None = None):
+    return call("GET", "/api/v1/console/loyalty/programs", query={"active": active, "page_size": 100})
+
+
+def lare_create_loyalty_program(*, name: str, description: str = "",
+                                points_per_currency: int = 1,
+                                redeem_points_per_currency: int = 100, active: bool = True):
+    return call("POST", "/api/v1/console/loyalty/programs", body={
+        "name": name, "description": description, "points_per_currency": int(points_per_currency),
+        "redeem_points_per_currency": int(redeem_points_per_currency), "active": bool(active)})
+
+
+def lare_loyalty_point_types(program_id: int | None = None):
+    return call("GET", "/api/v1/console/loyalty/point-types",
+                query={"program_id": program_id, "page_size": 100})
+
+
+def lare_create_loyalty_point_type(*, program_id: int, name: str, code: str = "",
+                                   points: int = 0, description: str = ""):
+    return call("POST", "/api/v1/console/loyalty/point-types", body={
+        "program_id": int(program_id), "name": name, "code": code,
+        "points": int(points), "description": description})
+
+
+def lare_member_loyalty_points(user_id: int, program_id: int | None = None):
+    return call("GET", f"/api/v1/console/loyalty/members/{int(user_id)}/points",
+                query={"program_id": program_id})
+
+
+def lare_adjust_loyalty_points(user_id: int, program_id: int, points: int, *, note: str = "",
+                               reason: str = "adjust", expires_at: str | None = None,
+                               point_type_id: int | None = None):
+    return call("POST", "/api/v1/console/loyalty/points/adjust", body={
+        "user_id": int(user_id), "program_id": int(program_id), "points": int(points),
+        "note": note, "reason": reason, "expires_at": expires_at,
+        "point_type_id": point_type_id})
+
+
+def lare_redeem_loyalty_points(user_id: int, program_id: int, points: int, reward: str = ""):
+    return call("POST", "/api/v1/console/loyalty/points/redeem", body={
+        "user_id": int(user_id), "program_id": int(program_id),
+        "points": int(points), "reward": reward})
+
+
+def lare_loyalty_acceptances(program_id: int | None = None, user_id: int | None = None):
+    return call("GET", "/api/v1/console/loyalty/acceptances",
+                query={"program_id": program_id, "user_id": user_id})
+
+
+def lare_accept_loyalty(program_id: int, user_id: int, *, terms_version: str = "1"):
+    return call("POST", "/api/v1/console/loyalty/acceptances", body={
+        "user_id": int(user_id), "program_id": int(program_id),
+        "terms_version": terms_version})
+
+
+# ── Messaging, WhatsApp templates & email hosting ───────────────────────────
+
+def lare_send_sms(to: str, body: str, sender: str = ""):
+    return call("POST", "/api/v1/console/messages/sms", body={"to": to, "body": body, "sender": sender})
+
+
+def lare_sms_messages(limit: int = 100):
+    return call("GET", "/api/v1/console/messages/sms", query={"limit": int(limit)})
+
+
+def lare_message_contacts(search: str | None = None):
+    return call("GET", "/api/v1/console/messages/contacts", query={"search": search})
+
+
+def lare_message_senders():
+    return call("GET", "/api/v1/console/messages/senders")
+
+
+def lare_whatsapp_templates():
+    return call("GET", "/api/v1/console/whatsapp/templates")
+
+
+def lare_create_whatsapp_template(*, name: str, body: str, language: str = "pt_BR",
+                                  category: str = "utility", variables: list[str] | None = None):
+    return call("POST", "/api/v1/console/whatsapp/templates", body={
+        "name": name, "body": body, "language": language, "category": category,
+        "variables": variables})
+
+
+def lare_update_whatsapp_template(template_id: int, **fields: Any):
+    return call("PATCH", f"/api/v1/console/whatsapp/templates/{int(template_id)}", body=fields)
+
+
+def lare_delete_whatsapp_template(template_id: int):
+    return call("DELETE", f"/api/v1/console/whatsapp/templates/{int(template_id)}")
+
+
+def lare_email_domains():
+    return call("GET", "/api/v1/console/email/domains")
+
+
+def lare_add_email_domain(domain: str, dkim_selector: str = "lare"):
+    return call("POST", "/api/v1/console/email/domains",
+                body={"domain": domain, "dkim_selector": dkim_selector})
+
+
+def lare_email_dns(domain_id: int):
+    return call("GET", f"/api/v1/console/email/domains/{int(domain_id)}/dns")
+
+
+def lare_apply_email_dns(domain_id: int):
+    return call("POST", f"/api/v1/console/email/domains/{int(domain_id)}/dns/apply", body={})
+
+
+def lare_verify_email_domain(domain_id: int):
+    return call("POST", f"/api/v1/console/email/domains/{int(domain_id)}/verify", body={})
+
+
+def lare_reset_email_dkim(domain_id: int):
+    return call("POST", f"/api/v1/console/email/domains/{int(domain_id)}/dkim/reset", body={})
+
+
+def lare_email_mailboxes(domain_id: int | None = None):
+    return call("GET", "/api/v1/console/email/mailboxes", query={"domain_id": domain_id})
+
+
+def lare_create_email_mailbox(domain_id: int, local_part: str, *, display_name: str = "",
+                              quota_mb: int = 2048):
+    return call("POST", "/api/v1/console/email/mailboxes", body={
+        "domain_id": int(domain_id), "local_part": local_part,
+        "display_name": display_name, "quota_mb": int(quota_mb)})
+
+
+def lare_update_email_mailbox(mailbox_id: int, **fields: Any):
+    return call("PATCH", f"/api/v1/console/email/mailboxes/{int(mailbox_id)}", body=fields)
+
+
+def lare_delete_email_mailbox(mailbox_id: int):
+    return call("DELETE", f"/api/v1/console/email/mailboxes/{int(mailbox_id)}")
+
+
+def lare_reset_mailbox_password(mailbox_id: int):
+    return call("POST", f"/api/v1/console/email/mailboxes/{int(mailbox_id)}/reset-password", body={})
+
+
+def lare_email_status():
+    return call("GET", "/api/v1/console/email/ses-status")

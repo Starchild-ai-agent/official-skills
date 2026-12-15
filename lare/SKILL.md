@@ -48,7 +48,9 @@ Give studio clients these white-label URLs (replace `{tenant}` with `LARE_TENANT
 - Public order payment page: `https://br-lare-public.fly.dev/pay/{order_public_token}`
 
 Members can self-register, book/cancel/waitlist classes, buy packages/plans via
-Mercado Pago, view orders/receipts, and pause/resume/cancel/switch monthly plans.
+Mercado Pago, view orders/receipts, manage addresses/dependents/exams/consents,
+book services/appointments, use loyalty points and gift cards, and
+pause/freeze/resume/cancel/switch monthly plans.
 
 ## How to Call
 
@@ -88,7 +90,44 @@ Every function returns `{"ok": True, "data": ...}` or `{"ok": False, "status": .
 - `lare_create_payment_link(member_id, product_id, mode="link", payment_method="pix")` — Add to cart and checkout (`/cart/checkout`)
 - `lare_subscriptions(user_id=None, status=None)` — List subscriptions
 - `lare_subscription_pause(id)` / `lare_subscription_resume(id)` / `lare_subscription_cancel(id)`
+- `lare_subscription_freeze(id, return_at=..., freeze_at=..., freeze_type="vacation", reason="")` / `lare_subscription_unfreeze(id)` / `lare_subscription_extend_freeze(id, return_at=...)` — custom-date freeze windows (cycle shifts by frozen days)
+- `lare_subscription_reactivate(id)` / `lare_subscription_cancel_preview(id, when="now"|"end_of_cycle")`
+- `lare_subscription_policy()` / `lare_update_subscription_policy(...)` / `lare_subscription_charge_pending()`
 - `lare_subscription_plan_change_options(id)` / `lare_subscription_plan_change_preview(id, product_id)` / `lare_subscription_plan_change(id, product_id=..., checkout=..., expected=...)`
+
+### Member profile extras
+- `lare_member_addresses(id)` / `lare_add_member_address(id, ...)`
+- `lare_member_dependents(id)` / `lare_add_member_dependent(id, first_name=..., ...)`
+- `lare_member_medical_exams(id)` / `lare_add_member_medical_exam(id, title=..., ...)`
+- `lare_member_consents(id)` / `lare_accept_member_consent(id, kind="terms"|"privacy"|"marketing"|"image")`
+- `lare_member_cards(id)` / `lare_add_member_card(id, last4=..., gateway_token=...)` — tokenized card reference only, never send PAN/CVV
+
+### Services & Appointments (Angulare parity)
+- `lare_services()` / `lare_create_service(name=..., duration_minutes=60, price_cents=..., credit_cost=0, capacity=1, ...)` / `lare_update_service(id, ...)`
+- `lare_service_slots(service_id, "YYYY-MM-DD")` / `lare_appointments(...)` / `lare_appointment_day_board("YYYY-MM-DD")`
+- `lare_book_appointment(service_id, starts_at, user_id=...|guest_name=...)` / `lare_confirm_appointment(token)` / `lare_check_in_appointment(token)` / `lare_cancel_appointment(token, reason=...)` / `lare_reschedule_appointment(token, starts_at)`
+
+### Gift cards
+- `lare_gift_cards()` / `lare_create_gift_card(amount_cents, recipient_user_id=..., recipient_name=..., message=...)`
+- `lare_redeem_gift_card(card_id, amount_cents=..., user_id=..., order_id=...)` / `lare_cancel_gift_card(card_id)`
+
+### Booking & schedule extras
+- `lare_update_booking_consumption(token, credits)` / `lare_skip_booking_consumption(token)` / `lare_customize_booking(token, {"field": "value"})` / `lare_booking_survey(token, rating=5, comment="...")` / `lare_undo_late_cancel(token)`
+- `lare_change_session_room(session_id, room_id)` / `lare_change_session_level(session_id, level)` / `lare_undo_cancel_session(session_id)`
+- `lare_session_auto_books(session_id)` / `lare_create_session_auto_books(session_id, [user_ids])`
+- `lare_room_map_items(room_id)` / `lare_set_room_map_items(room_id, [...])` / `lare_room_map_legends(room_id)` / `lare_set_room_map_legends(room_id, [...])`
+
+### Loyalty
+- `lare_loyalty_programs()` / `lare_create_loyalty_program(name=..., points_per_currency=1, redeem_points_per_currency=100)`
+- `lare_loyalty_point_types(program_id)` / `lare_create_loyalty_point_type(program_id=..., name=..., points=...)`
+- `lare_member_loyalty_points(user_id, program_id)` / `lare_adjust_loyalty_points(user_id, program_id, points, note=...)` / `lare_redeem_loyalty_points(user_id, program_id, points, reward=...)`
+- `lare_loyalty_acceptances()` / `lare_accept_loyalty(program_id, user_id, terms_version="1")`
+
+### Messaging, WhatsApp templates & email hosting
+- `lare_message_senders()` / `lare_message_contacts(search=...)` / `lare_send_sms(to, body, sender="")` / `lare_sms_messages()`
+- `lare_whatsapp_templates()` / `lare_create_whatsapp_template(name=..., body=..., language="pt_BR", ...)` / `lare_update_whatsapp_template(id, ...)` / `lare_delete_whatsapp_template(id)`
+- `lare_email_domains()` / `lare_add_email_domain(domain)` / `lare_email_dns(id)` / `lare_apply_email_dns(id)` / `lare_verify_email_domain(id)` / `lare_reset_email_dkim(id)`
+- `lare_email_mailboxes(domain_id)` / `lare_create_email_mailbox(domain_id, local_part, ...)` / `lare_update_email_mailbox(id, ...)` / `lare_delete_email_mailbox(id)` / `lare_reset_mailbox_password(id)` / `lare_email_status()`
 
 ### CMS & White-Label Branding
 - `lare_cms_pages()` / `lare_cms_create_page(slug, title, body="", seo_description="", body_format="markdown")` / `lare_cms_update_page(page_id, **fields)` / `lare_cms_publish_page(page_id)`

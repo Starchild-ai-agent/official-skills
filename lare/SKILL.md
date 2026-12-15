@@ -1,6 +1,6 @@
 ---
 name: lare
-version: 1.3.1
+version: 1.4.0
 description: |
   Lare studio operations platform (system of record): schedule & recurring
   templates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,
@@ -28,7 +28,7 @@ user-invocable: true
 disable-model-invocation: false
 ---
 
-# Lare Studio Operations (v1.1.0)
+# Lare Studio Operations (v1.4.0)
 
 Real-time read & write operations against Lare (`/api/v1/*`) scoped strictly to
 this studio (`LARE_TENANT_CODE`) using the per-tenant key (`LARE_TENANT_API_KEY`).
@@ -78,17 +78,21 @@ Every function returns `{"ok": True, "data": ...}` or `{"ok": False, "status": .
 ### Schedule, Bookings & Waitlist
 - `lare_sessions(date_value=None, *, date_from=None, date_to=None)` — List sessions (`YYYY-MM-DD`)
 - `lare_session_detail(session_token)` — Seats, capacity, and booking roster
-- `lare_book(session_token, user_id, spot=None, guest_name=None)` — Book a member (or extra seat for a friend with `guest_name`, spending 1 credit)
-- `lare_waitlist(session_token, user_id)` — Join waitlist on full session
-- `lare_cancel_booking(booking_token)` — Cancel booking (auto-refunds credit inside window & offers spot to waitlist)
+- `lare_book(session_token, user_id, spot=None, guest_name=None, skip_notify=False)` — Book a member (or extra seat for a friend with `guest_name`, spending 1 credit)
+- `lare_waitlist(session_token, user_id, skip_notify=False)` — Join waitlist on full session
+- `lare_cancel_booking(booking_token, skip_notify=False)` — Cancel booking (auto-refunds credit inside window & offers spot to waitlist)
+- `lare_reschedule_booking(booking_token, session_token, spot=None, skip_notify=False)` / `lare_accept_offer(booking_token, skip_notify=False)` / `lare_decline_offer(booking_token, skip_notify=False)`
+- `skip_notify=True` suppresses Lare's outbox notification for that action only; audit/integration webhooks still emit, and waitlist promotion for another member still notifies that member. Use it when Pluto itself is sending the customer message.
 - `lare_check_in(booking_token)` / `lare_no_show(booking_token)` / `lare_change_spot(booking_token, spot)`
 - `lare_templates()` / `lare_create_template(activity_id, room_id, weekday, start_time, ...)` / `lare_generate_template(template_id, date_from, date_to)`
 
 ### Members, Credits & LGPD
 - `lare_find_members(search="", page=1)` — Search members (includes `credits` & `checkins_total`)
-- `lare_member_detail(member_id)` / `lare_member_bookings(member_id)`
+- `lare_member_detail(member_id)` / `lare_member_bookings(member_id)` — Detail includes `birth_date`, `gender`, `notes`, `tags`, `acquisition_source`, `checkins_total`, `last_seen_at`, `cpf`
 - `lare_member_credits(member_id)` — List credit grants and expiry dates
 - `lare_extend_credits(member_id, *, days=None, expires_at=None, grant_id=None, note="")` — Extend active or recently expired credit grant
+- `lare_member_consents(member_id)` / `lare_accept_member_consent(member_id, *, kind, version="1", channel="")` / `lare_revoke_member_consent(member_id, consent_id)` — LGPD consents. `kind` is `terms|privacy|marketing|image|data_processing`; `marketing` requires `channel` in `email|whatsapp|sms`, other kinds must omit it. Re-accepting revokes only the previous active consent for the same `kind+channel`.
+- `lare_anonymize_member(member_id)` — Soft-delete/anonymize a member: keeps the row and history, releases email/CPF/phone/external/aggregator ids so the same person can register again. No hard delete exists.
 - `lare_member_export(member_id)` — LGPD personal data export
 
 ### Sales, Subscriptions & 3-Step Plan Change

@@ -1,6 +1,6 @@
 ---
 name: lare
-version: 1.2.0
+version: 1.3.0
 description: |
   Lare studio operations platform (system of record): schedule & recurring
   templates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,

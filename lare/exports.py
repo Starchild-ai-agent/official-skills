@@ -19,6 +19,9 @@ __all__ = [
     "lare_book",
     "lare_waitlist",
     "lare_cancel_booking",
+    "lare_reschedule_booking",
+    "lare_accept_offer",
+    "lare_decline_offer",
     "lare_check_in",
     "lare_no_show",
     "lare_change_spot",
@@ -59,6 +62,8 @@ __all__ = [
     "lare_add_member_medical_exam",
     "lare_member_consents",
     "lare_accept_member_consent",
+    "lare_revoke_member_consent",
+    "lare_anonymize_member",
     "lare_member_cards",
     "lare_add_member_card",
     "lare_services",
@@ -143,21 +148,48 @@ def lare_session_detail(session_token: str):
     return call("GET", f"/api/v1/sessions/{session_token}")
 
 
-def lare_book(session_token: str, user_id: int, spot: str | None = None, guest_name: str | None = None):
+def lare_book(session_token: str, user_id: int, spot: str | None = None,
+              guest_name: str | None = None, *, skip_notify: bool = False):
     body: dict[str, Any] = {"member_id": int(user_id)}
     if spot:
         body["spot"] = spot
     if guest_name and str(guest_name).strip():
         body["guest_name"] = str(guest_name).strip()
+    if skip_notify:
+        body["skip_notify"] = True
     return call("POST", f"/api/v1/sessions/{session_token}/bookings", body=body)
 
 
-def lare_waitlist(session_token: str, user_id: int):
-    return call("POST", f"/api/v1/sessions/{session_token}/waitlist", body={"member_id": int(user_id)})
+def lare_waitlist(session_token: str, user_id: int, *, skip_notify: bool = False):
+    body: dict[str, Any] = {"member_id": int(user_id)}
+    if skip_notify:
+        body["skip_notify"] = True
+    return call("POST", f"/api/v1/sessions/{session_token}/waitlist", body=body)
 
 
-def lare_cancel_booking(booking_token: str):
-    return call("POST", f"/api/v1/bookings/{booking_token}/cancel", body={})
+def lare_cancel_booking(booking_token: str, *, skip_notify: bool = False):
+    return call("POST", f"/api/v1/bookings/{booking_token}/cancel",
+                body={"skip_notify": True} if skip_notify else {})
+
+
+def lare_reschedule_booking(booking_token: str, session_token: str,
+                            spot: str | None = None, *, skip_notify: bool = False):
+    body: dict[str, Any] = {"session_token": session_token}
+    if spot:
+        body["spot"] = spot
+    if skip_notify:
+        body["skip_notify"] = True
+    return call("POST", f"/api/v1/bookings/{booking_token}/reschedule", body=body)
+
+
+def lare_accept_offer(booking_token: str, *, skip_notify: bool = False):
+    return call("POST", f"/api/v1/bookings/{booking_token}/accept",
+                body={"skip_notify": True} if skip_notify else {})
+
+
+def lare_decline_offer(booking_token: str, *, skip_notify: bool = False):
+    return call("POST", f"/api/v1/bookings/{booking_token}/decline",
+                body={"skip_notify": True} if skip_notify else {})
 
 
 def lare_check_in(booking_token: str):
@@ -461,9 +493,21 @@ def lare_member_consents(member_id: int):
     return call("GET", f"/api/v1/members/{int(member_id)}/consents")
 
 
-def lare_accept_member_consent(member_id: int, *, kind: str, version: str = "1"):
-    return call("POST", f"/api/v1/members/{int(member_id)}/consents",
-                body={"kind": kind, "version": version})
+def lare_accept_member_consent(member_id: int, *, kind: str, version: str = "1",
+                               channel: str = ""):
+    body: dict[str, Any] = {"kind": kind, "version": version}
+    if channel:
+        body["channel"] = channel
+    return call("POST", f"/api/v1/members/{int(member_id)}/consents", body=body)
+
+
+def lare_revoke_member_consent(member_id: int, consent_id: int):
+    return call("DELETE", f"/api/v1/members/{int(member_id)}/consents/{int(consent_id)}")
+
+
+def lare_anonymize_member(member_id: int):
+    """Soft-delete a member: keeps the row/ledger and releases email/CPF/phone/external ids."""
+    return call("POST", f"/api/v1/members/{int(member_id)}/anonymize", body={})
 
 
 def lare_member_cards(member_id: int):

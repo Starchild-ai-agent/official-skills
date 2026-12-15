@@ -1,18 +1,24 @@
 ---
 name: lare
-version: 1.3.0
+version: 1.3.1
 description: |
   Lare studio operations platform (system of record): schedule & recurring
   templates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,
-  members & credit expiry extensions, monthly subscriptions & 3-step prorated
-  plan changes, front-desk/Mercado Pago payment links, Focus NFS-e invoices,
-  white-label studio CMS/website, and member self-service portal URLs.
-  Prefer the native `angulare_api` tool first when active_source is `lare`;
-  use these Python exports for direct Lare API calls or endpoints not wrapped
-  in `angulare_api`.
+  members, credit expiry, monthly subscriptions (pause/resume/freeze custom
+  dates/reactivate/cancel policy/plan changes/charge pending), services &
+  appointments (availability slots, book/confirm/check-in/cancel/reschedule),
+  member profile extras (addresses, dependents, medical exams, consents, saved
+  cards), gift cards, booking extras (consumption/survey/custom fields/undo
+  late cancel), schedule extras (change room/level, undo cancel, auto-books,
+  room map items/legends), loyalty points & programs, SMS/WhatsApp templates,
+  email hosting (domains/DNS/DKIM/mailboxes), front-desk/Mercado Pago payment
+  links, Focus NFS-e invoices, white-label studio CMS/website, and member
+  self-service portal URLs. Prefer the native `angulare_api` tool first when
+  active_source is `lare`; use these Python exports for direct Lare API calls
+  or endpoints not wrapped in `angulare_api`.
 delivery: script
 author: starchild
-tags: [gym, fitness, studio, lare, booking, attendance, credits, subscriptions, pos, pix, mercadopago, nfse, cms]
+tags: [gym, fitness, studio, lare, booking, attendance, credits, subscriptions, freeze, appointments, services, members, giftcards, loyalty, pos, pix, mercadopago, nfse, cms, sms, whatsapp, email]
 metadata:
   starchild:
     skillKey: lare

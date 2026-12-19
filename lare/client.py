@@ -94,6 +94,7 @@ def _ensure_staff_jwt(actor_id: str | None = None, br_role: str = "admin") -> tu
             "external_user_id": ext_uid,
             "email": f"agent-{ext_uid}@starchild.local",
             "br_role": br_role,
+            "actor_type": "agent",
         },
     )
     if status >= 400 or not isinstance(data, dict) or not data.get("token"):
@@ -120,7 +121,7 @@ def call(
     if query:
         clean = {k: v for k, v in query.items() if v is not None and v != ""}
         if clean:
-            url += "?" + urllib.parse.urlencode(clean)
+            url += "?" + urllib.parse.urlencode(clean, doseq=True)
     status, data = _raw_request(
         method,
         url,

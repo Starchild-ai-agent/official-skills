@@ -393,6 +393,52 @@ def lare_public_website():
     return _client._raw_request("GET", f"{base}/api/public/website/{tenant}")
 
 
+def lare_site_bundle_status():
+    """Return site_mode (classic|custom), live_url, published release, drafts, and starter templates."""
+    return call("GET", "/api/v1/console/cms/bundles/status")
+
+
+def lare_site_bundle_init(template: str = "editorial-pilates"):
+    """Initialize a custom site draft from a starter template (editorial-pilates, kinetic-studio, zen-sanctuary, blank)."""
+    return call("POST", "/api/v1/console/cms/bundles/from-template", body={"template": template})
+
+
+def lare_site_bundle_read(bundle_id: int, paths: list[str] | None = None):
+    """Read text files from a custom site bundle so edits can be incremental."""
+    query = {"path": paths} if paths else None
+    return call("GET", f"/api/v1/console/cms/bundles/{int(bundle_id)}/files", query=query)
+
+
+def lare_site_bundle_save(
+    files: dict[str, Any],
+    *,
+    base_bundle_id: int | None = None,
+    delete_paths: list[str] | None = None,
+    summary: str = "",
+    starter_template: str = "custom",
+):
+    """Upload or incrementally update a custom site draft. Returns preview_url, errors, and warnings."""
+    body: dict[str, Any] = {
+        "files": dict(files),
+        "delete_paths": list(delete_paths or []),
+        "summary": summary,
+        "starter_template": starter_template,
+    }
+    if base_bundle_id is not None:
+        body["base_bundle_id"] = int(base_bundle_id)
+    return call("POST", "/api/v1/console/cms/bundles/draft", body=body)
+
+
+def lare_site_bundle_submit(bundle_id: int, publish: bool = False):
+    """Submit a validated custom site draft for human review (or publish if agent_auto_publish is enabled)."""
+    return call("POST", f"/api/v1/console/cms/bundles/{int(bundle_id)}/submit", body={"publish": bool(publish)})
+
+
+def lare_site_bundle_restore(bundle_id: int):
+    """Rollback to a previously published custom site bundle version (requires publish permission)."""
+    return call("POST", f"/api/v1/console/cms/bundles/{int(bundle_id)}/restore", body={})
+
+
 # ── Reports ──────────────────────────────────────────────────────────────────
 
 def lare_reports_sales(date_from: str | None = None, date_to: str | None = None):

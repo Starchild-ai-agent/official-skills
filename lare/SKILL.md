@@ -1,6 +1,6 @@
 ---
 name: lare
-version: 1.4.0
+version: 1.5.0
 description: |
   Lare studio operations platform (system of record): schedule & recurring
   templates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,
@@ -41,9 +41,24 @@ this studio (`LARE_TENANT_CODE`) using the per-tenant key (`LARE_TENANT_API_KEY`
 > `change_spot`, `sale`, `extend_credits`, `create_session`, `update_session`,
 > `cancel_session`, `close_session`, `create_template`, `generate_template`,
 > `create_product`, `update_product`, `deactivate_product`, `create_activity`,
-> `create_room`, `cms_*`, `payment_checkout`, `payment_refund`, `invoice_emit`,
+> `create_room`, `cms_*`, `site_bundle_*`, `payment_checkout`, `payment_refund`, `invoice_emit`,
 > `invoice_cancel`). Use this script skill only when you need direct Lare endpoints
 > (e.g., LGPD export, raw subscription/report endpoints, or batch scripting).
+
+## Custom White-Label Websites (Static Site Bundles + Live Widgets)
+
+You can design and iterate on a completely bespoke website for the studio (HTML, CSS, custom interactive JS widgets, or a starter template) without being restricted to fixed CMS sections.
+
+Workflow (always draft-first):
+1. Inspect current state with `angulare_api(action="site_bundle_status")` (shows `site_mode`, live release, pending drafts, and 4 starter templates: `editorial-pilates`, `kinetic-studio`, `zen-sanctuary`, `blank`).
+2. Start from a template with `site_bundle_init(fields={"template": "editorial-pilates"})` OR read the existing bundle files with `site_bundle_read(bundle_id=...)`.
+3. Upload full or incremental edits with `site_bundle_save(fields={"base_bundle_id": ..., "files": {"index.html": "...", "widgets/finder.js": "..."}, "summary": "..."})`. Inspect returned `errors` and `warnings` and fix any issues.
+4. Submit for owner approval with `site_bundle_submit(bundle_id=...)` and share the returned isolated `preview_url` (`https://br-lare-sites.fly.dev/__preview/.../`). Direct publishing by the agent is blocked unless the owner turns on `Allow Pluto to publish without approval` in **Lare → Website → Custom Site**.
+
+Rules for custom sites:
+- **Never hardcode live classes, prices, instructors, or reviews.** Load the official SDK (`<script defer src="https://br-lare-public.fly.dev/sdk/lare-widgets.v1.js" data-tenant="{code}" data-api="https://br-lare-api.fly.dev" data-portal="https://br-lare-public.fly.dev" data-locale="pt-BR"></script>`) and either drop in official Web Components (`<lare-schedule>`, `<lare-pricing>`, `<lare-instructors>`, `<lare-reviews>`, `<lare-form slug="...">`) or render custom UI from `window.Lare.{studio,sessions,products,instructors,rooms,reviews,formSchema,submitForm}`.
+- **Never build custom login or card/Pix payment forms.** Link booking/checkout buttons to `book_url` / `buy_url` or `window.Lare.portalUrl()` on the trusted `br-lare-public` origin.
+- **Never embed secrets or internal URLs** (`LARE_SERVICE_TOKEN`, `X-Tenant-Key`, JWTs, `.internal`); the validator blocks them automatically.
 
 ## White-Label Member Self-Service URLs
 

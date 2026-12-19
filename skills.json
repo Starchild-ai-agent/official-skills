@@ -310,7 +310,7 @@
     {
       "name": "lare",
       "path": "lare/SKILL.md",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Lare studio operations platform (system of record): schedule & recurring\ntemplates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,\nmembers, credit expiry, monthly subscriptions (pause/resume/freeze custom\ndates/reactivate/cancel policy/plan changes/charge pending), services &\nappointments (availability slots, book/confirm/check-in/cancel/reschedule),\nmember profile extras (addresses, dependents, medical exams, consents, saved\ncards), gift cards, booking extras (consumption/survey/custom fields/undo\nlate cancel), schedule extras (change room/level, undo cancel, auto-books,\nroom map items/legends), loyalty points & programs, SMS/WhatsApp templates,\nemail hosting (domains/DNS/DKIM/mailboxes), front-desk/Mercado Pago payment\nlinks, Focus NFS-e invoices, white-label studio CMS/website, and member\nself-service portal URLs. Prefer the native `angulare_api` tool first when\nactive_source is `lare`; use these Python exports for direct Lare API calls\nor endpoints not wrapped in `angulare_api`."
     },
     {

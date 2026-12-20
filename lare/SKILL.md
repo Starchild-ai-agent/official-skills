@@ -1,6 +1,6 @@
 ---
 name: lare
-version: 1.5.0
+version: 1.6.0
 description: |
   Lare studio operations platform (system of record): schedule & recurring
   templates, seat maps, bookings & guest bookings, waitlists, check-in/no-show,
@@ -50,10 +50,12 @@ this studio (`LARE_TENANT_CODE`) using the per-tenant key (`LARE_TENANT_API_KEY`
 You can design and iterate on a completely bespoke website for the studio (HTML, CSS, custom interactive JS widgets, or a starter template) without being restricted to fixed CMS sections.
 
 Workflow (always draft-first):
-1. Inspect current state with `angulare_api(action="site_bundle_status")` (shows `site_mode`, live release, pending drafts, and 4 starter templates: `editorial-pilates`, `kinetic-studio`, `zen-sanctuary`, `blank`).
-2. Start from a template with `site_bundle_init(fields={"template": "editorial-pilates"})` OR read the existing bundle files with `site_bundle_read(bundle_id=...)`.
+1. Inspect current state with `angulare_api(action="site_bundle_status")` (shows `site_mode`, live release, pending drafts, and 5 curated layout archetypes: `atelier-noir` editorial left-rail + ledger, `volt-club` dark Bento + cost calculator, `sora-sanctuary` organic capsule nav + breathing orb, `solaris-os` spatial glass app-dock, and `blank` minimal canvas).
+2. Start from a template with `site_bundle_init(fields={"template": "atelier-noir"})` OR build a completely original multi-file site from scratch (`index.html`, `styles.css`, custom interactive JS widgets). You are NOT restricted to the starter layout — design freely to match the studio owner's taste.
 3. Upload full or incremental edits with `site_bundle_save(fields={"base_bundle_id": ..., "files": {"index.html": "...", "widgets/finder.js": "..."}, "summary": "..."})`. Inspect returned `errors` and `warnings` and fix any issues.
-4. Submit for owner approval with `site_bundle_submit(bundle_id=...)` and share the returned isolated `preview_url` (`https://br-lare-sites.fly.dev/__preview/.../`). Direct publishing by the agent is blocked unless the owner turns on `Allow Pluto to publish without approval` in **Lare → Website → Custom Site**.
+4. Define `:root { --lare-bg; --lare-fg; --lare-surface; --lare-accent; --lare-accent-fg; --lare-muted; --lare-border; --lare-radius; --lare-font; }` in `styles.css` (or `brand.json`) so that when published, the studio's **member login / register / portal pages automatically match the exact site visual style**.
+5. Submit for owner approval with `site_bundle_submit(bundle_id=...)` and share the returned isolated `preview_url` (`https://br-lare-sites.fly.dev/__preview/.../`). Direct publishing by the agent is blocked unless the owner turns on `Allow Pluto to publish without approval` in **Lare → Website**.
+6. If the owner already has an external website (WordPress, Webflow, Framer, Wix) and only wants live Lare widgets embedded, give them the `<lare-schedule>` / `<lare-pricing>` / `<lare-instructors>` / `<lare-reviews>` / `<lare-form>` + `<script defer src="https://br-lare-public.fly.dev/sdk/lare-widgets.v1.js" ...>` embed snippet (also available under **Lare → Website → Embed Widgets**).
 
 Rules for custom sites:
 - **Never hardcode live classes, prices, instructors, or reviews.** Load the official SDK (`<script defer src="https://br-lare-public.fly.dev/sdk/lare-widgets.v1.js" data-tenant="{code}" data-api="https://br-lare-api.fly.dev" data-portal="https://br-lare-public.fly.dev" data-locale="pt-BR"></script>`) and either drop in official Web Components (`<lare-schedule>`, `<lare-pricing>`, `<lare-instructors>`, `<lare-reviews>`, `<lare-form slug="...">`) or render custom UI from `window.Lare.{studio,sessions,products,instructors,rooms,reviews,formSchema,submitForm}`.

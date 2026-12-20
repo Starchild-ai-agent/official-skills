@@ -398,8 +398,8 @@ def lare_site_bundle_status():
     return call("GET", "/api/v1/console/cms/bundles/status")
 
 
-def lare_site_bundle_init(template: str = "editorial-pilates"):
-    """Initialize a custom site draft from a starter template (editorial-pilates, kinetic-studio, zen-sanctuary, blank)."""
+def lare_site_bundle_init(template: str = "atelier-noir"):
+    """Initialize a custom site draft from a curated template (atelier-noir, volt-club, sora-sanctuary, solaris-os, blank)."""
     return call("POST", "/api/v1/console/cms/bundles/from-template", body={"template": template})
 
 
